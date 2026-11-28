@@ -20,6 +20,8 @@ import '../../cases/presentation/cases_page.dart' show caseStatusLabel;
 import '../../notifications/application/delivery_confirmation_notices.dart';
 import '../../notifications/application/publish_notification_token.dart';
 import '../application/consultation_owner.dart';
+import '../data/ai/guidance_voice_service.dart';
+import 'widgets/guidance_voice_control.dart';
 
 class PatientFieldsPage extends StatefulWidget {
   const PatientFieldsPage({super.key, required this.draft});
@@ -299,10 +301,12 @@ class _ConsultationSummaryPageState extends State<ConsultationSummaryPage> {
   String? backendConsultationId;
   String? deliveryError;
   String? remoteCaseLabel;
+  late final GuidanceVoiceService _voiceService;
 
   @override
   void initState() {
     super.initState();
+    _voiceService = GuidanceVoiceService();
     consultationId = widget.savedId;
     saved = consultationId != null;
     guidance = widget.initialGuidance;
@@ -319,6 +323,12 @@ class _ConsultationSummaryPageState extends State<ConsultationSummaryPage> {
         if (mounted) loadRemoteCase();
       });
     }
+  }
+
+  @override
+  void dispose() {
+    _voiceService.dispose();
+    super.dispose();
   }
 
   Future<void> generateGuidance() async {
@@ -855,15 +865,25 @@ class _ConsultationSummaryPageState extends State<ConsultationSummaryPage> {
                   vertical: 16,
                 ),
                 children: [
-                  // Priority Pill Chip (Wireframe C-04)
-                  if (result != null) ...[
-                    Align(
-                      alignment: Alignment.centerLeft,
-                      child: PriorityBadge(
-                        label:
-                            'Prioridad preliminar: ${priorityLabel(result.preliminaryPriority)}',
-                        priorityLevel: result.preliminaryPriority?.name,
-                      ),
+                  // Priority Pill Chip & Status Badge (Wireframe C-04)
+                  if (result != null || deliveryTitle() != null) ...[
+                    Wrap(
+                      spacing: 8,
+                      runSpacing: 8,
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      children: [
+                        if (result != null)
+                          PriorityBadge(
+                            label:
+                                'Prioridad preliminar: ${priorityLabel(result.preliminaryPriority)}',
+                            priorityLevel: result.preliminaryPriority?.name,
+                          ),
+                        if (deliveryTitle() case final title?)
+                          StatusPill(
+                            label: title,
+                            isUrgent: helpRequested && syncStatus == 'pending',
+                          ),
+                      ],
                     ),
                     const SizedBox(height: 14),
                   ],
@@ -921,19 +941,36 @@ class _ConsultationSummaryPageState extends State<ConsultationSummaryPage> {
                     const SizedBox(height: 16),
                   ],
 
+                  // Lectura en voz alta de las indicaciones (Avance 4)
+                  GuidanceVoiceControl(
+                    voiceService: _voiceService,
+                    steps: allSteps,
+                    fallbackMessage: result?.message,
+                  ),
+
                   // Sequential Numbered Steps (Checklist Cards - Wireframe C-04)
                   if (allSteps.isNotEmpty)
                     for (var i = 0; i < allSteps.length; i++)
-                      StepCard(
-                        number: i + 1,
-                        title: _extractStepTitle(allSteps[i]),
-                        description: _extractStepDescription(allSteps[i]),
+                      ListenableBuilder(
+                        listenable: _voiceService,
+                        builder: (context, _) => StepCard(
+                          number: i + 1,
+                          title: _extractStepTitle(allSteps[i]),
+                          description: _extractStepDescription(allSteps[i]),
+                          isSpeaking:
+                              _voiceService.isPlaying &&
+                              _voiceService.currentStepIndex == i,
+                        ),
                       )
                   else if (result != null && result.message.isNotEmpty)
-                    StepCard(
-                      number: 1,
-                      title: 'Orientación',
-                      description: result.message,
+                    ListenableBuilder(
+                      listenable: _voiceService,
+                      builder: (context, _) => StepCard(
+                        number: 1,
+                        title: 'Orientación',
+                        description: result.message,
+                        isSpeaking: _voiceService.isPlaying,
+                      ),
                     ),
 
                   const SizedBox(height: 12),
@@ -1025,14 +1062,6 @@ class _ConsultationSummaryPageState extends State<ConsultationSummaryPage> {
                             ),
                         ],
                       ),
-                    ),
-                  ],
-
-                  if (deliveryTitle() case final title?) ...[
-                    const SizedBox(height: 12),
-                    StatusPill(
-                      label: title,
-                      isUrgent: helpRequested && syncStatus == 'pending',
                     ),
                   ],
 

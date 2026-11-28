@@ -666,11 +666,14 @@ class _CaseDetailPageState extends State<CaseDetailPage> {
                     borderRadius: BorderRadius.circular(14),
                     border: Border.all(color: AppTheme.borderLight, width: 1.2),
                   ),
-                  child: ListTile(
-                    contentPadding: const EdgeInsets.symmetric(
-                      horizontal: 16,
-                      vertical: 4,
-                    ),
+                  child: Material(
+                    color: Colors.transparent,
+                    borderRadius: BorderRadius.circular(14),
+                    child: ListTile(
+                      contentPadding: const EdgeInsets.symmetric(
+                        horizontal: 16,
+                        vertical: 4,
+                      ),
                     title: const Text(
                       'Orientación generada',
                       style: TextStyle(
@@ -702,6 +705,7 @@ class _CaseDetailPageState extends State<CaseDetailPage> {
                               builder: (_) => CaseGuidancePage(answer: answer),
                             ),
                           ),
+                    ),
                   ),
                 ),
                 const SizedBox(height: 14),

@@ -213,11 +213,13 @@ class StepCard extends StatelessWidget {
     required this.number,
     required this.title,
     required this.description,
+    this.isSpeaking = false,
   });
 
   final int number;
   final String title;
   final String description;
+  final bool isSpeaking;
 
   @override
   Widget build(BuildContext context) {
@@ -225,12 +227,17 @@ class StepCard extends StatelessWidget {
       margin: const EdgeInsets.only(bottom: 12),
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: isSpeaking ? const Color(0xFFF0FDFA) : Colors.white,
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: AppTheme.borderLight, width: 1.2),
+        border: Border.all(
+          color: isSpeaking ? AppTheme.teal : AppTheme.borderLight,
+          width: isSpeaking ? 1.8 : 1.2,
+        ),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withValues(alpha: 0.02),
+            color: isSpeaking
+                ? AppTheme.teal.withValues(alpha: 0.08)
+                : Colors.black.withValues(alpha: 0.02),
             blurRadius: 6,
             offset: const Offset(0, 2),
           ),
@@ -247,15 +254,21 @@ class StepCard extends StatelessWidget {
               shape: BoxShape.circle,
             ),
             child: Center(
-              child: Text(
-                '$number',
-                style: const TextStyle(
-                  fontFamily: AppTheme.fontHeading,
-                  fontSize: 15,
-                  fontWeight: FontWeight.w700,
-                  color: Colors.white,
-                ),
-              ),
+              child: isSpeaking
+                  ? const Icon(
+                      Icons.volume_up_rounded,
+                      size: 18,
+                      color: Colors.white,
+                    )
+                  : Text(
+                      '$number',
+                      style: const TextStyle(
+                        fontFamily: AppTheme.fontHeading,
+                        fontSize: 15,
+                        fontWeight: FontWeight.w700,
+                        color: Colors.white,
+                      ),
+                    ),
             ),
           ),
           const SizedBox(width: 14),
@@ -263,14 +276,42 @@ class StepCard extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
-                  title,
-                  style: const TextStyle(
-                    fontFamily: AppTheme.fontHeading,
-                    fontSize: 15,
-                    fontWeight: FontWeight.w700,
-                    color: AppTheme.slate,
-                  ),
+                Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        title,
+                        style: const TextStyle(
+                          fontFamily: AppTheme.fontHeading,
+                          fontSize: 15,
+                          fontWeight: FontWeight.w700,
+                          color: AppTheme.slate,
+                        ),
+                      ),
+                    ),
+                    if (isSpeaking) ...[
+                      const SizedBox(width: 8),
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 6,
+                          vertical: 2,
+                        ),
+                        decoration: BoxDecoration(
+                          color: AppTheme.teal.withValues(alpha: 0.12),
+                          borderRadius: BorderRadius.circular(6),
+                        ),
+                        child: const Text(
+                          'Dictando',
+                          style: TextStyle(
+                            fontFamily: AppTheme.fontHeading,
+                            fontSize: 11,
+                            fontWeight: FontWeight.w700,
+                            color: AppTheme.teal,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ],
                 ),
                 if (description.isNotEmpty) ...[
                   const SizedBox(height: 4),
