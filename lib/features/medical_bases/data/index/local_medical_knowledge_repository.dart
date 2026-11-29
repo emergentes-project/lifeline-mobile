@@ -12,6 +12,7 @@ class MedicalSource {
     required this.title,
     required this.url,
     required this.edition,
+    required this.retrievedAt,
   });
 
   final String id;
@@ -19,6 +20,7 @@ class MedicalSource {
   final String title;
   final String url;
   final String? edition;
+  final String retrievedAt;
 
   factory MedicalSource.fromJson(Map<String, dynamic> json) => MedicalSource(
     id: json['id'] as String,
@@ -26,6 +28,7 @@ class MedicalSource {
     title: json['title'] as String,
     url: json['url'] as String,
     edition: json['edition'] as String?,
+    retrievedAt: json['retrieved_at'] as String? ?? '2026-11-29',
   );
 }
 
@@ -132,9 +135,16 @@ class LocalMedicalKnowledgeRepository {
             'lifeline_medical_bases.db',
           ),
       options: OpenDatabaseOptions(
-        version: 1,
+        version: 2,
         onConfigure: (db) => db.execute('PRAGMA foreign_keys = ON'),
         onCreate: _createTables,
+        onUpgrade: (db, oldVersion, _) async {
+          if (oldVersion < 2) {
+            await db.execute(
+              "ALTER TABLE medical_sources ADD COLUMN retrieved_at TEXT NOT NULL DEFAULT '2026-11-29'",
+            );
+          }
+        },
       ),
     );
     await _install(database, manifest, index, sources, chunks);
@@ -176,6 +186,7 @@ class LocalMedicalKnowledgeRepository {
         title TEXT NOT NULL,
         url TEXT NOT NULL,
         edition TEXT,
+        retrieved_at TEXT NOT NULL,
         PRIMARY KEY (package_id, version, id),
         FOREIGN KEY (package_id, version)
           REFERENCES knowledge_packages(package_id, version) ON DELETE CASCADE
@@ -267,6 +278,7 @@ class LocalMedicalKnowledgeRepository {
             'title': source.title,
             'url': source.url,
             'edition': source.edition,
+            'retrieved_at': source.retrievedAt,
           });
         }
         final lengths = (index['document_lengths'] as List<dynamic>)
@@ -506,6 +518,9 @@ class LocalMedicalKnowledgeRepository {
               chunk.sourceIds.any((id) => !sourceIds.contains(id)),
         )) {
       throw const FormatException('Referencias o índice médico inválidos');
+    }
+    if (sources.any((source) => source.retrievedAt.trim().isEmpty)) {
+      throw const FormatException('Falta la fecha de consulta de una fuente');
     }
     for (final cardId in chunks.map((chunk) => chunk.cardId).toSet()) {
       final card = chunks.where((chunk) => chunk.cardId == cardId);

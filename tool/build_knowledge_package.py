@@ -44,6 +44,7 @@ def make_package(cards: dict) -> dict[str, dict | list]:
                     "title": source["title"],
                     "url": source["url"],
                     "edition": None,
+                    "retrieved_at": "2026-11-29",
                 }
             )
 
@@ -114,6 +115,9 @@ def make_package(cards: dict) -> dict[str, dict | list]:
         "source_markdown": "assets/medical_bases/fichas_post_sismo_v1.md",
         "source_json": "assets/medical_bases/fichas_post_sismo_v1.json",
         "search_index": "bm25_lexical_v1",
+        "source_catalog_reviewed_at": "2026-11-29",
+        "medical_review_status": "pending_clinician_signoff",
+        "validation_scenarios": "docs/medical_validation.md",
     }
     index = {
         "schema_version": 1,
