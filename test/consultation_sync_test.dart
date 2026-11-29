@@ -28,6 +28,11 @@ const _patient = PatientDraft(
   latitude: -12.0464,
   longitude: -77.0428,
   requesterPhone: '999111222',
+  allergies: 'Penicilina',
+  bloodType: 'O+',
+  familyContacts: [
+    FamilyContactDraft(name: 'Luis', phone: '988777666', relationship: 'padre'),
+  ],
 );
 
 final _uuidV4 = RegExp(
@@ -49,6 +54,43 @@ void main() {
   tearDown(() async {
     if (await directory.exists()) await directory.delete(recursive: true);
   });
+
+  test(
+    'help request is saved and sent when guidance generation fails',
+    () async {
+      final repository = await _repository(directory, 'failed-guidance.db');
+      final localId = await repository.saveCompleteConsultation(
+        draft: const ConsultationDraft(
+          description: 'Persona con dolor intenso',
+          helpRequested: true,
+        ),
+        patient: _patient,
+        guidance: const ConsultationGuidance(
+          status: GuidanceStatus.failed,
+          message: 'La orientación automática no está disponible.',
+          professionalHelpRecommended: true,
+        ),
+        ownerKey: 'guest',
+      );
+      late Map<String, dynamic> body;
+      final service = _service(
+        repository,
+        MockClient((request) async {
+          body = _jsonBody(request);
+          return http.Response(jsonEncode({'id': 'backend-failed'}), 201);
+        }),
+      );
+
+      final attempts = await service.syncPending(ownerKey: 'guest');
+      final saved = await repository.get(localId, ownerKey: 'guest');
+
+      expect(attempts.single.syncStatus, 'confirmed');
+      expect(saved?.syncStatus, 'confirmed');
+      expect(body['helpRequested'], isTrue);
+      expect(body['answer']['guidanceStatus'], 'FAILED');
+      expect(body['answer']['sourceReferences'], isEmpty);
+    },
+  );
 
   test('network failure and retry keep the same two uuids', () async {
     final repository = await _repository(directory, 'retry.db');
@@ -219,6 +261,7 @@ void main() {
           title: 'Guía',
           url: 'https://example.test/guia',
           edition: '2024',
+          retrievedAt: '2026-11-29',
         ),
       );
       late Map<String, dynamic> body;
@@ -246,6 +289,11 @@ void main() {
       expect(body['patient']['latitude'], -12.0464);
       expect(body['patient']['longitude'], -77.0428);
       expect(body['patient']['phone'], '999111222');
+      expect(body['patient']['allergies'], 'Penicilina');
+      expect(body['patient']['bloodType'], 'O+');
+      expect(body['patient']['familyContacts'], [
+        {'name': 'Luis', 'phone': '988777666', 'relationship': 'padre'},
+      ]);
       expect(body['requesterPhone'], '999111222');
       expect(body['patient'].containsKey('requesterPhone'), isFalse);
       expect(body['answer']['guidanceStatus'], 'GENERATED');
@@ -257,6 +305,8 @@ void main() {
           'institution': 'MINSA',
           'title': 'Guía',
           'url': 'https://example.test/guia',
+          'edition': '2024',
+          'retrievedAt': '2026-11-29',
         },
       ]);
       expect(body['consultationRecordedAt'], matches(_recordedAt));
