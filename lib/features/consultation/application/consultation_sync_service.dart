@@ -9,7 +9,6 @@ import '../../../core/config/api_config.dart';
 import '../data/local/local_consultation_repository.dart';
 import '../domain/models/consultation_guidance.dart';
 import '../domain/models/saved_consultation.dart';
-import '../domain/models/consultation_guidance.dart';
 
 class ConsultationSyncAttempt {
   const ConsultationSyncAttempt({
