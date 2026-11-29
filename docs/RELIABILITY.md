@@ -25,10 +25,10 @@ Sin el archivo de configuración no funcionan las notificaciones remotas, aunque
 ```powershell
 flutter test
 flutter analyze
-flutter build apk --release --dart-define=API_BASE_URL=https://backend-lifeline-endwcsfcdtfqaaa2.canadacentral-01.azurewebsites.net
+flutter build apk --release
 ```
 
-El modelo se incluye en el APK; comprobar espacio libre para descargar e instalar un archivo de varios GB. La versión de estas correcciones es `1.0.1+2`.
+El APK `1.0.2+3` usa de forma predeterminada el gateway HTTPS `lifeline-broker-bf52ef8b.canadacentral.cloudapp.azure.com`. Para desarrollo local, se puede indicar `--dart-define=API_BASE_URL=http://10.0.2.2:8080` al ejecutar en el emulador. El APK incluye el modelo local y ocupa varios GB.
 
 Instalar como actualización sobre la app existente y conservar la misma firma. No desinstalar una app con pendientes. Si Android informa de una firma incompatible, detener la instalación y recuperar la clave de firma de la versión instalada. La configuración actual del proyecto firma la variante release con la clave debug existente del equipo; debe sustituirse por una clave de distribución estable en una publicación futura coordinada.
 

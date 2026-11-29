@@ -667,44 +667,46 @@ class _CaseDetailPageState extends State<CaseDetailPage> {
                     border: Border.all(color: AppTheme.borderLight, width: 1.2),
                   ),
                   child: Material(
-                    type: MaterialType.transparency,
+                    color: Colors.transparent,
+                    borderRadius: BorderRadius.circular(14),
                     child: ListTile(
-                    contentPadding: const EdgeInsets.symmetric(
-                      horizontal: 16,
-                      vertical: 4,
-                    ),
-                    title: const Text(
-                      'Orientación generada',
-                      style: TextStyle(
-                        fontFamily: AppTheme.fontHeading,
-                        fontWeight: FontWeight.w700,
-                        fontSize: 14,
+                      contentPadding: const EdgeInsets.symmetric(
+                        horizontal: 16,
+                        vertical: 4,
                       ),
-                    ),
-                    subtitle: Text(
-                      answer?.guidanceText != null &&
-                              answer!.guidanceText!.isNotEmpty
-                          ? answer.guidanceText!
-                          : 'No se registró una orientación para esta consulta.',
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(fontSize: 12.5),
-                    ),
-                    trailing: answer == null
-                        ? null
-                        : const Icon(
-                            Icons.chevron_right,
-                            color: AppTheme.slateMuted,
-                          ),
-                    onTap: answer == null
-                        ? null
-                        : () => Navigator.push<void>(
-                            context,
-                            MaterialPageRoute(
-                              builder: (_) => CaseGuidancePage(answer: answer),
+                      title: const Text(
+                        'Orientación generada',
+                        style: TextStyle(
+                          fontFamily: AppTheme.fontHeading,
+                          fontWeight: FontWeight.w700,
+                          fontSize: 14,
+                        ),
+                      ),
+                      subtitle: Text(
+                        answer?.guidanceText != null &&
+                                answer!.guidanceText!.isNotEmpty
+                            ? answer.guidanceText!
+                            : 'No se registró una orientación para esta consulta.',
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(fontSize: 12.5),
+                      ),
+                      trailing: answer == null
+                          ? null
+                          : const Icon(
+                              Icons.chevron_right,
+                              color: AppTheme.slateMuted,
                             ),
-                          ),
-                  ),
+                      onTap: answer == null
+                          ? null
+                          : () => Navigator.push<void>(
+                              context,
+                              MaterialPageRoute(
+                                builder: (_) =>
+                                    CaseGuidancePage(answer: answer),
+                              ),
+                            ),
+                    ),
                   ),
                 ),
                 const SizedBox(height: 14),
