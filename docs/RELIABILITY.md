@@ -28,7 +28,9 @@ flutter analyze
 flutter build apk --release
 ```
 
-El APK `1.0.2+3` usa de forma predeterminada el gateway HTTPS `lifeline-broker-bf52ef8b.canadacentral.cloudapp.azure.com`. Para desarrollo local, se puede indicar `--dart-define=API_BASE_URL=http://10.0.2.2:8080` al ejecutar en el emulador. El APK incluye el modelo local y ocupa varios GB.
+El APK `1.0.3+4` usa el gateway HTTPS `lifeline-broker-bf52ef8b.canadacentral.cloudapp.azure.com` e incorpora la configuración Android del proyecto Firebase `lifeline-emergentes`. Para desarrollo local, se puede indicar `--dart-define=API_BASE_URL=http://10.0.2.2:8080` al ejecutar en el emulador. El APK incluye el modelo local y ocupa varios GB.
+
+La configuración Android `google-services.json` se conserva localmente e ignorada por Git. Para reconstruir esta versión en otro equipo, descargarla desde el proyecto Firebase y guardarla en `android/app/`. Las credenciales privadas de servicio están en Azure. La prueba con Android 15 recibió avisos FCM con la app en segundo plano y tras cerrar su proceso con `am kill`.
 
 Instalar como actualización sobre la app existente y conservar la misma firma. No desinstalar una app con pendientes. Si Android informa de una firma incompatible, detener la instalación y recuperar la clave de firma de la versión instalada. La configuración actual del proyecto firma la variante release con la clave debug existente del equipo; debe sustituirse por una clave de distribución estable en una publicación futura coordinada.
 
