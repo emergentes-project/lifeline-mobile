@@ -5,8 +5,14 @@ class ProfessionalVerificationRequired implements Exception {
   const ProfessionalVerificationRequired(this.status);
   final String status;
   @override
-  String toString() =>
-      'Tu perfil profesional requiere verificación para ver o gestionar casos. Estado: $status.';
+  String toString() => switch (status) {
+    'PENDING' =>
+      'Tu identificación profesional está en revisión. Podrás gestionar casos cuando termine la validación.',
+    'REJECTED' =>
+      'No pudimos validar tu identificación profesional. Revísala en Mi perfil y vuelve a guardarla.',
+    _ =>
+      'No se pudo confirmar la verificación de tu perfil profesional. Inténtalo de nuevo.',
+  };
 }
 
 class CaseTransitionUnavailable implements Exception {
