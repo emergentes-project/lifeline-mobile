@@ -19,7 +19,6 @@ import '../../auth/presentation/blocs/auth_state.dart';
 import '../../cases/data/case_api_service.dart';
 import '../../cases/presentation/cases_page.dart' show caseStatusLabel;
 import '../../notifications/application/delivery_confirmation_notices.dart';
-import '../../notifications/application/publish_notification_token.dart';
 import '../application/consultation_owner.dart';
 import '../data/ai/guidance_voice_service.dart';
 import 'widgets/guidance_voice_control.dart';
@@ -713,7 +712,6 @@ class _ConsultationSummaryPageState extends State<ConsultationSummaryPage> {
       await notices.announce([?beforeRow], [row]);
     }
     if (!mounted) return;
-    await publishNotificationToken(context, auth: auth, consultations: [row]);
   }
 
   Future<void> loadRemoteCase() async {

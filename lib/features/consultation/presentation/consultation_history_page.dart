@@ -16,7 +16,6 @@ import '../../auth/presentation/profile_page.dart';
 import '../application/consultation_owner.dart';
 import '../application/consultation_sync_service.dart';
 import '../../notifications/application/delivery_confirmation_notices.dart';
-import '../../notifications/application/publish_notification_token.dart';
 import '../../../core/presentation/app_message_view.dart';
 
 class ConsultationHistoryPage extends StatefulWidget {
@@ -103,7 +102,6 @@ class _ConsultationHistoryPageState extends State<ConsultationHistoryPage> {
       failureCounts = const [];
     }
     if (!mounted) return items;
-    await publishNotificationToken(context, auth: auth, consultations: items);
     return items;
   }
 

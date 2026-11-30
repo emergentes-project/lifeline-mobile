@@ -17,8 +17,6 @@ import 'features/consultation/data/local/local_consultation_repository.dart';
 import 'features/consultation/data/local/private_media_store.dart';
 import 'features/medical_bases/data/index/local_medical_knowledge_repository.dart';
 import 'features/notifications/application/delivery_confirmation_notices.dart';
-import 'features/notifications/application/notification_registration.dart';
-import 'features/notifications/data/firebase_device_notifications.dart';
 import 'features/notifications/data/phone_local_notices.dart';
 
 Future<void> main() async {
@@ -29,23 +27,9 @@ Future<void> main() async {
   } catch (error) {
     debugPrint('No se pudo instalar el conocimiento médico local: $error');
   }
-  final deviceNotifications = FirebaseDeviceNotifications();
-  final notificationRegistration = NotificationRegistration(
-    client: http.Client(),
-    sent: SecureSentNotificationTokens(const FlutterSecureStorage()),
-  );
   final repository = AuthRepositoryImpl(
     api: AuthApiService(http.Client()),
     sessions: SecureSessionStorage(const FlutterSecureStorage()),
-    beforeRemoteSignOut: (accessToken) async {
-      final token = await deviceNotifications.currentToken();
-      if (token == null || token.isEmpty) return;
-      await notificationRegistration.revoke(
-        deviceToken: token,
-        accessToken: accessToken,
-      );
-      await deviceNotifications.rotateToken();
-    },
   );
   final profileApi = ProfileApiService(http.Client());
   final caseApi = CaseApiService(http.Client());
@@ -60,7 +44,10 @@ Future<void> main() async {
     repository: consultations,
     client: http.Client(),
   );
-  final deliveryNotices = DeliveryConfirmationNotices(PhoneLocalNotices().show);
+  final deliveryNotices = DeliveryConfirmationNotices(
+    PhoneLocalNotices().show,
+    store: SecureLocalNoticeStore(const FlutterSecureStorage()),
+  );
   runApp(
     MultiRepositoryProvider(
       providers: [
@@ -75,12 +62,6 @@ Future<void> main() async {
         ),
         RepositoryProvider<ConsultationSyncService>.value(
           value: consultationSync,
-        ),
-        RepositoryProvider<NotificationRegistration>.value(
-          value: notificationRegistration,
-        ),
-        RepositoryProvider<FirebaseDeviceNotifications>.value(
-          value: deviceNotifications,
         ),
         RepositoryProvider<DeliveryConfirmationNotices>.value(
           value: deliveryNotices,
