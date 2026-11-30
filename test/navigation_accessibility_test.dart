@@ -8,6 +8,8 @@ import 'package:lifeline_mobile/features/auth/presentation/blocs/auth_state.dart
 import 'package:lifeline_mobile/features/auth/presentation/entry_page.dart';
 import 'package:lifeline_mobile/features/auth/presentation/sign_in_page.dart';
 import 'package:lifeline_mobile/features/consultation/presentation/consultation_form_page.dart';
+import 'package:lifeline_mobile/features/consultation/presentation/patient_fields_page.dart';
+import 'package:lifeline_mobile/features/consultation/domain/models/consultation_draft.dart';
 
 void main() {
   testWidgets('emergency entry stays reachable with large text', (
@@ -77,6 +79,81 @@ void main() {
     await tester.pumpAndSettle();
     expect(auth.state.status, AuthStatus.signedOut);
   });
+
+  testWidgets(
+    'consultation form stays navigable on a narrow screen at 300 percent text',
+    (tester) async {
+      tester.view.physicalSize = const Size(320, 568);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      final auth = AuthCubit(_AuthRepository())..continueAsGuest();
+      addTearDown(auth.close);
+      await tester.pumpWidget(
+        BlocProvider.value(
+          value: auth,
+          child: MaterialApp(
+            builder: (context, child) => MediaQuery(
+              data: MediaQuery.of(
+                context,
+              ).copyWith(textScaler: const TextScaler.linear(3)),
+              child: child!,
+            ),
+            home: const ConsultationFormPage(guest: true),
+          ),
+        ),
+      );
+
+      await tester.ensureVisible(find.text('Obtener orientación médica'));
+      expect(find.text('Obtener orientación médica'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    },
+  );
+
+  testWidgets(
+    'expanded patient form scrolls with large text without overflow',
+    (tester) async {
+      tester.view.physicalSize = const Size(320, 568);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      final auth = AuthCubit(_AuthRepository())..continueAsGuest();
+      addTearDown(auth.close);
+      await tester.pumpWidget(
+        BlocProvider.value(
+          value: auth,
+          child: MaterialApp(
+            builder: (context, child) => MediaQuery(
+              data: MediaQuery.of(
+                context,
+              ).copyWith(textScaler: const TextScaler.linear(2.5)),
+              child: child!,
+            ),
+            home: const PatientFieldsPage(
+              draft: ConsultationDraft(
+                description: 'dolor intenso',
+                helpRequested: true,
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pump();
+
+      await tester.scrollUntilVisible(
+        find.byKey(const Key('patient-blood-type')),
+        250,
+        scrollable: find.byType(Scrollable).first,
+      );
+      await tester.scrollUntilVisible(
+        find.byKey(const Key('family-contact-phone')),
+        250,
+        scrollable: find.byType(Scrollable).first,
+      );
+      await tester.ensureVisible(find.byKey(const Key('save-patient')));
+      expect(tester.takeException(), isNull);
+    },
+  );
 }
 
 class _AuthRepository implements AuthRepository {

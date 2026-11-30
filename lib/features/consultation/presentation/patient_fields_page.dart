@@ -38,6 +38,11 @@ class _PatientFieldsPageState extends State<PatientFieldsPage> {
   final province = TextEditingController();
   final location = TextEditingController();
   final requesterPhone = TextEditingController();
+  final allergies = TextEditingController();
+  final familyContactName = TextEditingController();
+  final familyContactPhone = TextEditingController();
+  final familyContactRelationship = TextEditingController();
+  String? bloodType;
   final deviceLocation = DeviceLocationService();
   DeviceLocation? coordinates;
   String? locationError;
@@ -78,6 +83,10 @@ class _PatientFieldsPageState extends State<PatientFieldsPage> {
     province.dispose();
     location.dispose();
     requesterPhone.dispose();
+    allergies.dispose();
+    familyContactName.dispose();
+    familyContactPhone.dispose();
+    familyContactRelationship.dispose();
     super.dispose();
   }
 
@@ -95,6 +104,21 @@ class _PatientFieldsPageState extends State<PatientFieldsPage> {
       requesterPhone: requesterPhone.text.trim().isEmpty
           ? null
           : requesterPhone.text.trim(),
+      allergies: allergies.text.trim().isEmpty ? null : allergies.text.trim(),
+      bloodType: bloodType,
+      familyContacts:
+          familyContactName.text.trim().isEmpty &&
+              familyContactPhone.text.trim().isEmpty
+          ? const []
+          : [
+              FamilyContactDraft(
+                name: familyContactName.text.trim(),
+                phone: familyContactPhone.text.trim(),
+                relationship: familyContactRelationship.text.trim().isEmpty
+                    ? null
+                    : familyContactRelationship.text.trim(),
+              ),
+            ],
     );
     Navigator.pop(context, patient);
   }
@@ -143,43 +167,117 @@ class _PatientFieldsPageState extends State<PatientFieldsPage> {
                   ),
                   const SizedBox(height: 14),
 
-                  // Row: Edad (años) y Provincia (Wireframe C-02)
-                  Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Expanded(
-                        child: TextFormField(
-                          controller: age,
-                          keyboardType: TextInputType.number,
-                          decoration: const InputDecoration(
-                            labelText: 'Edad (años)',
-                            hintText: 'Ej. 34',
-                          ),
-                          validator: (value) {
-                            final number = int.tryParse(value ?? '');
-                            return number == null || number < 0 || number > 120
-                                ? 'Edad inválida'
-                                : null;
-                          },
-                        ),
-                      ),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: TextFormField(
-                          controller: province,
-                          decoration: const InputDecoration(
-                            labelText: 'Provincia',
-                            hintText: 'Ej. Lima',
-                            suffixIcon: Icon(
-                              Icons.keyboard_arrow_down,
-                              size: 20,
-                            ),
-                          ),
-                        ),
-                      ),
-                    ],
+                  TextFormField(
+                    controller: age,
+                    keyboardType: TextInputType.number,
+                    decoration: const InputDecoration(
+                      labelText: 'Edad (años)',
+                      hintText: 'Ej. 34',
+                    ),
+                    validator: (value) {
+                      final number = int.tryParse(value ?? '');
+                      return number == null || number < 0 || number > 120
+                          ? 'Edad inválida'
+                          : null;
+                    },
                   ),
                   const SizedBox(height: 14),
+                  TextFormField(
+                    controller: province,
+                    decoration: const InputDecoration(
+                      labelText: 'Provincia',
+                      hintText: 'Ej. Lima',
+                    ),
+                  ),
+                  const SizedBox(height: 14),
+
+                  DropdownButtonFormField<String>(
+                    key: const Key('patient-blood-type'),
+                    initialValue: bloodType,
+                    isExpanded: true,
+                    decoration: const InputDecoration(
+                      labelText: 'Tipo de sangre (si se conoce)',
+                    ),
+                    items: [
+                      for (final type in [
+                        'A+',
+                        'A-',
+                        'B+',
+                        'B-',
+                        'AB+',
+                        'AB-',
+                        'O+',
+                        'O-',
+                      ])
+                        DropdownMenuItem(value: type, child: Text(type)),
+                    ],
+                    onChanged: (value) => setState(() => bloodType = value),
+                  ),
+                  const SizedBox(height: 14),
+
+                  TextFormField(
+                    controller: allergies,
+                    maxLines: 2,
+                    decoration: const InputDecoration(
+                      labelText: 'Alergias (si se conocen)',
+                      hintText: 'Medicamentos, alimentos u otras alergias',
+                      alignLabelWithHint: true,
+                    ),
+                  ),
+                  const SizedBox(height: 18),
+
+                  Text(
+                    'Contacto familiar principal',
+                    style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                  const SizedBox(height: 10),
+                  TextFormField(
+                    controller: familyContactName,
+                    decoration: const InputDecoration(
+                      labelText: 'Nombre del familiar',
+                    ),
+                    validator: (value) {
+                      final contact = value?.trim() ?? '';
+                      if (familyContactPhone.text.trim().isNotEmpty &&
+                          contact.isEmpty) {
+                        return 'Ingresa el nombre del familiar';
+                      }
+                      return null;
+                    },
+                  ),
+                  const SizedBox(height: 14),
+                  TextFormField(
+                    controller: familyContactRelationship,
+                    decoration: const InputDecoration(
+                      labelText: 'Parentesco',
+                      hintText: 'Ej. madre, hermano, pareja',
+                    ),
+                  ),
+                  const SizedBox(height: 14),
+                  TextFormField(
+                    key: const Key('family-contact-phone'),
+                    controller: familyContactPhone,
+                    keyboardType: TextInputType.phone,
+                    maxLength: 30,
+                    decoration: const InputDecoration(
+                      labelText: 'Teléfono del familiar',
+                    ),
+                    validator: (value) {
+                      final phone = value?.trim() ?? '';
+                      if (familyContactName.text.trim().isNotEmpty &&
+                          phone.isEmpty) {
+                        return 'Ingresa el teléfono del familiar';
+                      }
+                      if (phone.isNotEmpty &&
+                          !RegExp(r'^\+?[0-9 ()-]{6,30}$').hasMatch(phone)) {
+                        return 'Ingresa un teléfono válido';
+                      }
+                      return null;
+                    },
+                  ),
+                  const SizedBox(height: 8),
 
                   // Referencia de ubicación
                   TextFormField(
@@ -250,6 +348,7 @@ class _PatientFieldsPageState extends State<PatientFieldsPage> {
                 height: 52,
                 width: double.infinity,
                 child: FilledButton(
+                  key: const Key('save-patient'),
                   style: FilledButton.styleFrom(
                     backgroundColor: const Color(0xFF64748B),
                     foregroundColor: Colors.white,
@@ -390,10 +489,29 @@ class _ConsultationSummaryPageState extends State<ConsultationSummaryPage> {
       if (mounted) setState(() => guidance = result);
     } catch (_) {
       if (mounted) {
-        setState(
-          () => saveError =
-              'No se pudo obtener o guardar la orientación. Inténtalo de nuevo.',
+        final fallback = ConsultationGuidance(
+          status: GuidanceStatus.failed,
+          message:
+              'La orientación automática no está disponible. Puedes guardar la consulta y solicitar apoyo profesional.',
+          professionalHelpRecommended: true,
         );
+        if (consultationId != null) {
+          try {
+            final ownerKey = consultationOwnerKey(
+              context.read<AuthCubit>().state,
+            );
+            await context.read<LocalConsultationRepository>().saveGuidance(
+              consultationId!,
+              fallback,
+              ownerKey: ownerKey,
+            );
+          } catch (_) {}
+        }
+        setState(() {
+          guidance = fallback;
+          saveError =
+              'La IA no respondió. La solicitud de apoyo sigue disponible.';
+        });
       }
     } finally {
       if (mounted) setState(() => busy = false);
@@ -831,6 +949,38 @@ class _ConsultationSummaryPageState extends State<ConsultationSummaryPage> {
                   height: 1.4,
                 ),
               ),
+              if (deliveryTitle() case final title?) ...[
+                const SizedBox(height: 18),
+                Semantics(
+                  liveRegion: true,
+                  child: Container(
+                    padding: const EdgeInsets.all(14),
+                    decoration: BoxDecoration(
+                      color: AppTheme.tealSoft,
+                      borderRadius: BorderRadius.circular(12),
+                      border: Border.all(color: AppTheme.teal),
+                    ),
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        const Icon(
+                          Icons.cloud_done_outlined,
+                          color: AppTheme.teal,
+                        ),
+                        const SizedBox(width: 10),
+                        Expanded(child: Text(title)),
+                      ],
+                    ),
+                  ),
+                ),
+              ],
+              if (deliveryError != null) ...[
+                const SizedBox(height: 8),
+                Text(
+                  deliveryError!,
+                  style: const TextStyle(color: AppTheme.emergency),
+                ),
+              ],
               const SizedBox(height: 28),
               // Highlight Card (Wireframe C-05)
               Container(
@@ -875,8 +1025,14 @@ class _ConsultationSummaryPageState extends State<ConsultationSummaryPage> {
                     ),
                     foregroundColor: AppTheme.emergency,
                   ),
-                  onPressed: confirmProfessionalHelpModal,
-                  child: const Text('Solicitar apoyo profesional'),
+                  onPressed: busy || (saved && helpRequested)
+                      ? null
+                      : confirmProfessionalHelpModal,
+                  child: Text(
+                    saved && helpRequested
+                        ? 'Solicitud de apoyo guardada'
+                        : 'Solicitar apoyo profesional',
+                  ),
                 ),
               ),
               const SizedBox(height: 18),
@@ -1113,6 +1269,15 @@ class _ConsultationSummaryPageState extends State<ConsultationSummaryPage> {
                           if (currentPatient.locationDescription != null)
                             Text(
                               'Ubicación: ${currentPatient.locationDescription}',
+                            ),
+                          if (currentPatient.bloodType != null)
+                            Text('Tipo de sangre: ${currentPatient.bloodType}'),
+                          if (currentPatient.allergies != null)
+                            Text('Alergias: ${currentPatient.allergies}'),
+                          for (final contact in currentPatient.familyContacts)
+                            Text(
+                              'Contacto familiar: ${contact.name}'
+                              '${contact.relationship == null ? '' : ' (${contact.relationship})'} · ${contact.phone}',
                             ),
                         ],
                       ),

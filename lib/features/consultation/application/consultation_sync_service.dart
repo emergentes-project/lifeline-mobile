@@ -7,8 +7,8 @@ import 'package:path/path.dart' as path;
 
 import '../../../core/config/api_config.dart';
 import '../data/local/local_consultation_repository.dart';
-import '../domain/models/saved_consultation.dart';
 import '../domain/models/consultation_guidance.dart';
+import '../domain/models/saved_consultation.dart';
 
 class ConsultationSyncAttempt {
   const ConsultationSyncAttempt({
@@ -607,6 +607,16 @@ class ConsultationSyncService {
               'latitude': patient.latitude,
               'longitude': patient.longitude,
               'phone': patient.requesterPhone,
+              'allergies': patient.allergies,
+              'bloodType': patient.bloodType,
+              'familyContacts': [
+                for (final contact in patient.familyContacts)
+                  {
+                    'name': contact.name,
+                    'phone': contact.phone,
+                    'relationship': contact.relationship,
+                  },
+              ],
             },
       'answer': {
         'guidanceText': guidance.fullTextForProfessional,
@@ -625,6 +635,8 @@ class ConsultationSyncService {
               'institution': source.institution,
               'title': source.title,
               'url': source.url,
+              'edition': source.edition,
+              'retrievedAt': source.retrievedAt,
             },
         ],
       },

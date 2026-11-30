@@ -81,6 +81,11 @@ class LocalConsultationRepository {
                 'latitude': patient.latitude,
                 'longitude': patient.longitude,
                 'requester_phone': patient.requesterPhone,
+                'allergies': patient.allergies,
+                'blood_type': patient.bloodType,
+                'family_contacts': patient.familyContacts
+                    .map((contact) => contact.toJson())
+                    .toList(growable: false),
               },
       ),
       'guidance_status': 'pending',
@@ -319,6 +324,13 @@ class LocalConsultationRepository {
               latitude: (patientJson['latitude'] as num?)?.toDouble(),
               longitude: (patientJson['longitude'] as num?)?.toDouble(),
               requesterPhone: patientJson['requester_phone'] as String?,
+              allergies: patientJson['allergies'] as String?,
+              bloodType: patientJson['blood_type'] as String?,
+              familyContacts:
+                  (patientJson['family_contacts'] as List<dynamic>? ?? const [])
+                      .whereType<Map<String, dynamic>>()
+                      .map(FamilyContactDraft.fromJson)
+                      .toList(growable: false),
             ),
       mobileConsultationId: row['mobile_consultation_id'] as String? ?? '',
       idempotencyKey: row['idempotency_key'] as String? ?? '',
@@ -496,6 +508,11 @@ class LocalConsultationRepository {
               'latitude': patient.latitude,
               'longitude': patient.longitude,
               'requester_phone': patient.requesterPhone,
+              'allergies': patient.allergies,
+              'blood_type': patient.bloodType,
+              'family_contacts': patient.familyContacts
+                  .map((contact) => contact.toJson())
+                  .toList(growable: false),
             },
     ),
     ...(guidance == null
@@ -532,6 +549,7 @@ class LocalConsultationRepository {
             'title': source.title,
             'url': source.url,
             'edition': source.edition,
+            'retrieved_at': source.retrievedAt,
           },
       ],
       'urgent': guidance.urgent,
