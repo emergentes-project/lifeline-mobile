@@ -89,6 +89,47 @@ void main() {
     );
   });
 
+  test('medical registration uses its endpoint and accepts 201', () async {
+    final api = AuthApiService(
+      MockClient((request) async {
+        expect(
+          request.url.path,
+          '/api/v1/authentication/sign-up/medical-professionals',
+        );
+        expect(jsonDecode(request.body)['professionalCategory'], 'DOCTOR');
+        return http.Response('{}', HttpStatus.created);
+      }),
+    );
+
+    await api.register('sign-up/medical-professionals', {
+      'email': 'doctor@example.com',
+      'password': 'password123',
+      'professionalCategory': 'DOCTOR',
+      'professionalLicenseNumber': 'CMP-123456',
+    });
+  });
+
+  test('registration timeout is translated into actionable feedback', () async {
+    final api = AuthApiService(
+      MockClient((_) async {
+        await Future<void>.delayed(const Duration(milliseconds: 50));
+        return http.Response('{}', HttpStatus.created);
+      }),
+      registrationTimeout: const Duration(milliseconds: 1),
+    );
+
+    await expectLater(
+      api.register('sign-up/medical-professionals', const {}),
+      throwsA(
+        isA<AuthApiException>().having(
+          (error) => error.message,
+          'message',
+          allOf(contains('tardó demasiado'), contains('iniciar sesión')),
+        ),
+      ),
+    );
+  });
+
   test('offline verifier depends on password and salt', () {
     final salt = List<int>.filled(32, 7);
     expect(

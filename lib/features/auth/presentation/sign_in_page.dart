@@ -38,7 +38,10 @@ class _SignInPageState extends State<SignInPage> {
     backgroundColor: AppTheme.background,
     appBar: AppBar(
       title: const Text('Iniciar sesión'),
-      bottom: const SystemStatusBar(mode: SystemStatusMode.offline),
+      bottom: const SystemStatusBar(
+        mode: SystemStatusMode.connected,
+        customText: 'Conexión requerida · Backend desplegado',
+      ),
     ),
     body: BlocListener<AuthCubit, AuthState>(
       listener: (context, state) {

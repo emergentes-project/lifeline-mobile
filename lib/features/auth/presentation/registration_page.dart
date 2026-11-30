@@ -147,7 +147,10 @@ class _RegistrationPageState extends State<RegistrationPage> {
     backgroundColor: AppTheme.background,
     appBar: AppBar(
       title: const Text('Crear cuenta'),
-      bottom: const SystemStatusBar(mode: SystemStatusMode.offline),
+      bottom: const SystemStatusBar(
+        mode: SystemStatusMode.connected,
+        customText: 'Conexión requerida · Backend desplegado',
+      ),
     ),
     body: BlocListener<AuthCubit, AuthState>(
       listener: (context, state) {
@@ -178,14 +181,18 @@ class _RegistrationPageState extends State<RegistrationPage> {
                 children: [
                   Expanded(
                     child: GestureDetector(
-                      onTap: context.watch<AuthCubit>().state.status == AuthStatus.busy
+                      onTap:
+                          context.watch<AuthCubit>().state.status ==
+                              AuthStatus.busy
                           ? null
                           : () => setState(() => medical = false),
                       child: AnimatedContainer(
                         duration: const Duration(milliseconds: 150),
                         padding: const EdgeInsets.symmetric(vertical: 10),
                         decoration: BoxDecoration(
-                          color: !medical ? const Color(0xFF475569) : Colors.transparent,
+                          color: !medical
+                              ? const Color(0xFF475569)
+                              : Colors.transparent,
                           borderRadius: BorderRadius.circular(8),
                         ),
                         child: Text(
@@ -195,7 +202,9 @@ class _RegistrationPageState extends State<RegistrationPage> {
                             fontFamily: AppTheme.fontHeading,
                             fontSize: 14,
                             fontWeight: FontWeight.w700,
-                            color: !medical ? Colors.white : AppTheme.slateMuted,
+                            color: !medical
+                                ? Colors.white
+                                : AppTheme.slateMuted,
                           ),
                         ),
                       ),
@@ -203,14 +212,18 @@ class _RegistrationPageState extends State<RegistrationPage> {
                   ),
                   Expanded(
                     child: GestureDetector(
-                      onTap: context.watch<AuthCubit>().state.status == AuthStatus.busy
+                      onTap:
+                          context.watch<AuthCubit>().state.status ==
+                              AuthStatus.busy
                           ? null
                           : () => setState(() => medical = true),
                       child: AnimatedContainer(
                         duration: const Duration(milliseconds: 150),
                         padding: const EdgeInsets.symmetric(vertical: 10),
                         decoration: BoxDecoration(
-                          color: medical ? const Color(0xFF475569) : Colors.transparent,
+                          color: medical
+                              ? const Color(0xFF475569)
+                              : Colors.transparent,
                           borderRadius: BorderRadius.circular(8),
                         ),
                         child: Text(
@@ -275,31 +288,30 @@ class _RegistrationPageState extends State<RegistrationPage> {
                     labelText: 'Categoría profesional',
                   ),
                   icon: const Icon(Icons.keyboard_arrow_down),
-                  items: const [
-                    'DOCTOR',
-                    'NURSE',
-                    'PARAMEDIC',
-                    'FIREFIGHTER',
-                    'MEDICAL_INTERN',
-                    'MEDICAL_RESIDENT',
-                  ]
-                      .map(
-                        (value) => DropdownMenuItem(
-                          value: value,
-                          child: Text(
-                            switch (value) {
-                              'DOCTOR' => 'Médico / Doctor',
-                              'NURSE' => 'Enfermería',
-                              'PARAMEDIC' => 'Paramédico',
-                              'FIREFIGHTER' => 'Bombero rescatista',
-                              'MEDICAL_INTERN' => 'Interno de medicina',
-                              'MEDICAL_RESIDENT' => 'Residente médico',
-                              _ => value,
-                            },
-                          ),
-                        ),
-                      )
-                      .toList(),
+                  items:
+                      const [
+                            'DOCTOR',
+                            'NURSE',
+                            'PARAMEDIC',
+                            'FIREFIGHTER',
+                            'MEDICAL_INTERN',
+                            'MEDICAL_RESIDENT',
+                          ]
+                          .map(
+                            (value) => DropdownMenuItem(
+                              value: value,
+                              child: Text(switch (value) {
+                                'DOCTOR' => 'Médico / Doctor',
+                                'NURSE' => 'Enfermería',
+                                'PARAMEDIC' => 'Paramédico',
+                                'FIREFIGHTER' => 'Bombero rescatista',
+                                'MEDICAL_INTERN' => 'Interno de medicina',
+                                'MEDICAL_RESIDENT' => 'Residente médico',
+                                _ => value,
+                              }),
+                            ),
+                          )
+                          .toList(),
                   onChanged: (value) =>
                       setState(() => category = value ?? category),
                 ),
@@ -330,12 +342,14 @@ class _RegistrationPageState extends State<RegistrationPage> {
               // Ciudad y Distrito en Row (Wireframe A-02)
               Row(
                 children: [
-                  Expanded(
-                    child: input('city', 'Ciudad', hint: 'Ej. Lima'),
-                  ),
+                  Expanded(child: input('city', 'Ciudad', hint: 'Ej. Lima')),
                   const SizedBox(width: 12),
                   Expanded(
-                    child: input('district', 'Distrito', hint: 'Ej. Miraflores'),
+                    child: input(
+                      'district',
+                      'Distrito',
+                      hint: 'Ej. Miraflores',
+                    ),
                   ),
                 ],
               ),
@@ -365,7 +379,9 @@ class _RegistrationPageState extends State<RegistrationPage> {
                           : '${birthDate!.day.toString().padLeft(2, '0')} / ${birthDate!.month.toString().padLeft(2, '0')} / ${birthDate!.year}',
                       style: TextStyle(
                         fontFamily: AppTheme.fontBody,
-                        color: birthDate == null ? const Color(0xFF94A3B8) : AppTheme.slate,
+                        color: birthDate == null
+                            ? const Color(0xFF94A3B8)
+                            : AppTheme.slate,
                         fontSize: 14,
                       ),
                     ),

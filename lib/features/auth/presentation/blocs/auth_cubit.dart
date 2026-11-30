@@ -80,8 +80,15 @@ class AuthCubit extends Cubit<AuthState> {
           ? await repository.registerMedicalProfessional(data)
           : await repository.registerCitizen(data);
       emit(AuthState(status: AuthStatus.authenticated, user: user));
-    } catch (e) {
-      emit(AuthState(status: AuthStatus.signedOut, error: '$e'));
+    } on AuthApiException catch (error) {
+      emit(AuthState(status: AuthStatus.signedOut, error: error.message));
+    } catch (_) {
+      emit(
+        const AuthState(
+          status: AuthStatus.signedOut,
+          error: 'No se pudo completar el registro por un error de la app.',
+        ),
+      );
     }
   }
 
