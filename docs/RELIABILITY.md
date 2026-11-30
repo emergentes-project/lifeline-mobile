@@ -38,3 +38,9 @@ Instalar como actualizaci贸n sobre la app existente y conservar la misma firma. 
 6. Guardar una solicitud sin conexi贸n y comprobar el aviso local de pendiente. Recuperar la red y esperar el recibo del backend para comprobar el aviso confirmado.
 7. Repetir callbacks, reintentos y reaperturas. Cada transici贸n debe producir un solo aviso.
 8. Denegar notificaciones. La confirmaci贸n visible y el seguimiento deben seguir funcionando.
+
+## Entrega sin Firebase
+
+La versi髇 1.0.4+5 conserva las correcciones del perfil m閐ico de main.
+El APK incluye Gemma y los avisos locales; no necesita google-services.json.
+Instalar como actualizaci髇, conservando la firma y los datos locales.
